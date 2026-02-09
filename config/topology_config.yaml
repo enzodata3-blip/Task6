@@ -1,0 +1,166 @@
+# Topological Data Analysis Configuration
+# This file contains parameters for topological feature extraction and bottleneck distance optimization
+
+# Persistent Homology Parameters
+persistent_homology:
+  # Maximum homology dimension to compute (0=connected components, 1=loops/cycles, 2=voids)
+  max_dimension: 2
+
+  # Filtration type for constructing simplicial complexes
+  # Options: 'rips', 'alpha', 'cubical', 'cech'
+  filtration_type: 'rips'
+
+  # Maximum edge length for Rips/Alpha filtration
+  max_edge_length: 2.0
+
+  # Minimum persistence threshold (features below this are considered noise)
+  min_persistence: 0.01
+
+  # Number of most persistent features to keep per dimension
+  n_top_features:
+    H0: 10  # Connected components
+    H1: 20  # 1-dimensional holes (loops)
+    H2: 15  # 2-dimensional voids
+
+# Bottleneck Distance Parameters
+bottleneck:
+  # Matching distance metric: 'bottleneck' or 'wasserstein'
+  metric: 'bottleneck'
+
+  # Order for Wasserstein distance (if used)
+  wasserstein_order: 2
+
+  # Enable internal p-norm for enhanced bottleneck distance
+  internal_p: 2
+
+  # Threshold for considering features as matched
+  matching_threshold: 0.1
+
+  # Use approximate bottleneck distance for speed (trades accuracy for performance)
+  use_approximate: false
+  approximate_epsilon: 0.01
+
+# Filtration Construction
+filtration:
+  # How to construct point clouds from hyperspectral data
+  # Options: 'pixel_spectra', 'spatial_patches', 'spectral_spatial_hybrid', 'grassmann'
+  construction_method: 'spectral_spatial_hybrid'
+
+  # Spatial patch size (for spatial_patches and hybrid methods)
+  patch_size: 7
+
+  # Dimensionality reduction before TDA (to manage computational cost)
+  dimension_reduction:
+    enabled: true
+    method: 'pca'  # Options: 'pca', 'umap', 'tsne', 'isomap'
+    n_components: 50
+
+  # Normalization method
+  # Options: 'standard', 'minmax', 'robust', 'none'
+  normalization: 'standard'
+
+  # Sampling strategy for large datasets
+  sampling:
+    enabled: true
+    method: 'random'  # Options: 'random', 'stratified', 'landmark'
+    sample_size: 1000
+
+# Topological Feature Engineering
+feature_engineering:
+  # Extract statistical summaries from persistence diagrams
+  use_persistence_images: true
+  persistence_image_resolution: [20, 20]
+  persistence_image_sigma: 0.1
+
+  # Use persistence landscapes
+  use_persistence_landscapes: true
+  n_landscapes: 5
+  landscape_resolution: 100
+
+  # Use Betti curves (number of features vs filtration parameter)
+  use_betti_curves: true
+  betti_curve_resolution: 100
+
+  # Use silhouette features
+  use_silhouettes: true
+
+  # Persistence statistics
+  use_persistence_statistics: true
+  statistics:
+    - 'mean_lifetime'
+    - 'std_lifetime'
+    - 'max_lifetime'
+    - 'sum_lifetime'
+    - 'n_features'
+    - 'entropy'
+
+# Optimization Parameters
+optimization:
+  # Use bottleneck distance as regularization in loss function
+  use_bottleneck_regularization: true
+  bottleneck_weight: 0.1
+
+  # Target persistence diagram (optional, for guided optimization)
+  use_target_diagram: false
+
+  # Topological stability criterion
+  stability_criterion:
+    enabled: true
+    # Maximum allowed bottleneck distance between consecutive epochs
+    max_bottleneck_change: 0.5
+    # Monitor stability over this many epochs
+    window_size: 5
+
+  # Early stopping based on topology
+  topological_early_stopping:
+    enabled: true
+    # Stop if bottleneck distance stabilizes (change < threshold)
+    patience: 10
+    min_delta: 0.001
+
+# Computational Efficiency
+performance:
+  # Use parallel processing
+  n_jobs: -1  # -1 means use all available cores
+
+  # Cache persistence diagrams
+  cache_diagrams: true
+  cache_dir: './cache/persistence_diagrams'
+
+  # Batch processing
+  batch_size: 32
+
+  # GPU acceleration (if available via cuPY)
+  use_gpu: false
+
+# Visualization
+visualization:
+  # Generate persistence diagrams
+  save_diagrams: true
+  diagram_format: 'png'  # Options: 'png', 'pdf', 'svg'
+
+  # Generate bottleneck matching visualizations
+  save_matchings: true
+
+  # Generate persistence barcodes
+  save_barcodes: true
+
+  # Color scheme
+  color_scheme: 'viridis'  # Options: matplotlib colormaps
+
+  # Output directory
+  output_dir: './outputs/topology_visualizations'
+
+# Debugging and Logging
+debug:
+  # Verbose output
+  verbose: true
+
+  # Log persistence computation details
+  log_persistence: true
+
+  # Save intermediate results
+  save_intermediates: false
+
+  # Validation checks
+  validate_diagrams: true
